@@ -1,0 +1,4 @@
+interface:
+  display_name: "Claudex Team Bootstrap"
+  short_description: "Install and verify dual-provider Claude Code"
+  default_prompt: "Use $setup-claudex-team to install, verify, or repair the team Claude Code and CLIProxyAPI setup."

@@ -1,0 +1,23 @@
+{
+  "cliProxyVersion": "7.2.74",
+  "cliProxyRepository": "router-for-me/CLIProxyAPI",
+  "defaultPort": 8317,
+  "pressureThresholdGB": 2,
+  "cliProxyAssets": {
+    "amd64": {
+      "file": "CLIProxyAPI_7.2.74_windows_amd64.zip",
+      "archiveSha256": "5a10e9a07911bb2da17f11422a1934900149ef22c48f6eaf7352591d763a2a23",
+      "exeSha256": "943c863ae16d92a7c88ed89b0abd3882bb33a768e6bc3a4d18f38f075d4992c3"
+    },
+    "arm64": {
+      "file": "CLIProxyAPI_7.2.74_windows_aarch64.zip",
+      "archiveSha256": "596a753bfda6555a9117a20687a94343f306670b18f25d7ea92fecfa35df7888",
+      "exeSha256": "55e93e4661ff125b61985c3a2ab27edb261f921255d14de77fbabf7265690c5b"
+    }
+  },
+  "codexModels": {
+    "luna": "gpt-5.6-luna",
+    "terra": "gpt-5.6-terra",
+    "sol": "gpt-5.6-sol"
+  }
+}

@@ -1,0 +1,29 @@
+# Never commit credentials, generated local config, or model transcripts.
+*.log
+*.tmp
+*.bak
+*.backup-*
+.env
+.env.*
+auth/
+logs/
+state/
+config.yaml
+install-state.json
+verified-capabilities.json
+verification-report.json
+*.token.json
+*oauth*.json
+*callback*.txt
+
+# Downloaded tools and archives
+bin/
+downloads/
+*.zip
+*.exe
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
