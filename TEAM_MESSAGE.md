@@ -1,13 +1,28 @@
-# Message to send the team
+# Team message
 
-Copy/paste this after replacing the repository URL:
+Copy/paste:
 
-> We now have a Windows bootstrap for our Claude Code + Codex worker setup. Clone the private repo, open PowerShell in it, and run `.\setup.cmd`. You will be asked for your own Anthropic Console API key (hidden input) and then taken through your own Codex browser login. Do not share credentials or config files. When setup finishes, open a new terminal and run `claudex`; use `claudeluna`, `claudeterra`, or `claudesol` when you want an explicit tier. The installer only enables model/effort combinations that pass a real request for your account, and it limits parallel workers based on currently available RAM. If setup fails, run `.\doctor.cmd` and send the output—not your auth/config files—to the repo owner.
+> We are using the public Claudex bootstrap: https://github.com/Kuu44/claudex-team-bootstrap
+>
+> In PowerShell, run:
+>
+> ```powershell
+> git clone https://github.com/Kuu44/claudex-team-bootstrap.git
+> cd claudex-team-bootstrap
+> .\setup.cmd -AuthMode SubscriptionOAuthExperimental
+> ```
+>
+> This opens your own Codex login and your own Claude subscription login. Read the acknowledgement and complete it yourself. Do not share credentials, browser sessions, `%USERPROFILE%\.claude\claudex\proxy\auth`, `config.yaml`, verification reports, or screenshots containing them. When setup completes, open a new terminal and run `claudex` (or `claudeterra`, `claudesol`, `claudehaiku`, etc.).
+>
+> Do not add `-AcceptProviderTermsRisk` to the command: everyone must acknowledge the warning individually. Do not use `-SkipAuth` on a first install, do not expose port 8317, and do not run the setup on a shared Windows account. If something fails, run `./doctor.cmd` and send the output to the maintainer—never the auth/config files.
 
-If the team has explicitly approved the experimental subscription-OAuth route, replace `.\setup.cmd` with:
+Useful follow-ups:
 
 ```powershell
-.\setup.cmd -AuthMode SubscriptionOAuthExperimental
+.\setup.cmd -AuthMode SubscriptionOAuthExperimental -Reauth
+.\doctor.cmd
+.\doctor.cmd -RepairSlots  # only after all Claudex workers have stopped
+.\update.cmd
 ```
 
-Do not advertise that experimental command as the default; the provider-policy warning in `SECURITY.md` is there for a reason.
+This is a local, per-user opt-in configuration. It is not an officially supported Anthropic shared/team subscription gateway; read the policy notice in `README.md` before use.

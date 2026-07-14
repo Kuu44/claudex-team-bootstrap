@@ -1,110 +1,94 @@
 # Claudex Team Bootstrap
 
-One Windows command installs Claude Code and a pinned, checksum-verified CLIProxyAPI, runs per-user authentication, discovers the models actually exposed by the account, verifies model/effort combinations with tiny real requests, and installs provider-qualified launchers plus RAM-safe worker profiles.
+Windows bootstrap for a local Claude Code + CLIProxyAPI setup that can route verified `codex--*` and `claude--*` aliases, generate worker profiles, and keep worker spawning inside a RAM-aware safety policy.
 
-It does **not** copy credentials between teammates, overwrite official Codex credentials, or touch existing Claude Code `SessionStart` hooks.
+This repository contains no credentials, tokens, OAuth callbacks, installed binaries, or populated capability reports. Every person signs in to their own accounts on their own machine.
 
-## Quick start
+## Subscription setup: Claude + Codex
 
-Requirements: Windows 10/11, PowerShell 5.1+, internet access, a ChatGPT plan that can authenticate Codex, and either an Anthropic Console API key or an explicitly accepted experimental Claude subscription-OAuth path.
-
-Open PowerShell in this folder and run:
+Use this command if you intend to use your own Claude subscription and your own ChatGPT/Codex account through the local proxy:
 
 ```powershell
-.\setup.cmd
+git clone https://github.com/Kuu44/claudex-team-bootstrap.git
+cd claudex-team-bootstrap
+.\setup.cmd -AuthMode SubscriptionOAuthExperimental
 ```
 
-The recommended team path prompts for an Anthropic Console API key with hidden input, then opens the CLIProxyAPI Codex OAuth flow. Each person authenticates their own accounts. After success, open a new terminal and run:
+The script asks you to type an acknowledgement, then starts the interactive Codex browser login and the interactive Claude browser login. Do not use another person's browser session, credentials, or auth files.
+
+After setup finishes, open a new terminal and run:
 
 ```powershell
 claudex
 ```
 
-Other launchers include `claudeluna`, `claudeterra`, `claudesol`, `claudehaiku`, `claudesonnet`, `claudeopus`, and `claudefable`. A launcher fails clearly when its model family or requested effort did not pass a real request for that account.
+Useful explicit launchers are `claudeluna`, `claudeterra`, `claudesol`, `claudehaiku`, `claudesonnet`, `claudeopus`, and `claudefable`. A launcher only works when that model family and effort level passed the setup's real request check for the current account.
 
-## Both browser OAuth flows (experimental)
+## Important policy and security note
 
-This single command launches Codex OAuth and then Claude subscription OAuth:
+The subscription command above is an explicit, per-user local opt-in. It is not an officially supported Anthropic team integration. Anthropic says third-party developers may not offer Claude.ai login or route Free, Pro, or Max credentials on behalf of users. Do not make this a shared gateway, managed service, hosted endpoint, or credential-collection workflow. Read [Anthropic's authentication and credential-use policy](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use) before running it.
 
-```powershell
-.\setup.cmd -AuthMode SubscriptionOAuthExperimental
-```
+The CLIProxyAPI Codex OAuth route is also third-party; OpenAI documents ChatGPT sign-in for official Codex clients, not this proxy. Use individual accounts only. See [OpenAI Codex CLI](https://github.com/openai/codex#installing-and-running-codex-cli).
 
-That path is deliberately gated. Anthropic states that third parties may not offer Claude.ai subscription login or route Free/Pro/Max credentials on users' behalf. Use the Console API-key path for a company deployment unless your legal/security owner approves otherwise. OpenAI documents ChatGPT sign-in for official Codex clients, not CLIProxyAPI, so the proxy Codex OAuth path is also third-party and unsupported by OpenAI.
+If you want the API-key alternative instead, run `./setup.cmd` without the `-AuthMode` flag. It is optional; it is not needed for the subscription setup above.
 
-Primary references:
+## Commands and flags
 
-- [Claude Code installation](https://code.claude.com/docs/en/installation)
-- [Anthropic authentication and credential-use policy](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
-- [Claude Code LLM gateway configuration](https://code.claude.com/docs/en/llm-gateway)
-- [OpenAI Codex CLI installation and sign-in](https://github.com/openai/codex#installing-and-running-codex-cli)
-- [CLIProxyAPI Claude login flags](https://help.router-for.me/configuration/provider/claude-code)
-- [Pinned CLIProxyAPI release](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v7.2.74)
+| Command | Purpose |
+|---|---|
+| `./setup.cmd -AuthMode SubscriptionOAuthExperimental` | First-time per-user Claude subscription + Codex OAuth setup. |
+| `./setup.cmd -AuthMode SubscriptionOAuthExperimental -Reauth` | Re-run the interactive authentication flows and real-request verification. |
+| `./setup.cmd -DryRun` | Print the plan without changing the machine or launching a browser. |
+| `./setup.cmd -Port 8318` | Use another local port when 8317 is already occupied by a trusted process. |
+| `./doctor.cmd` | Inspect the installed proxy, owned listener, credentials, and capability files. |
+| `./doctor.cmd -RepairSlots` | Clear stale worker/Sol locks only after all Claudex work has stopped. |
+| `./update.cmd` | Redeploy owned launchers, hooks, and profiles without redoing OAuth. |
+| `./uninstall.cmd` | Remove only generated settings, profiles, hooks, and PATH entries; preserve credentials. |
+| `./uninstall.cmd -RemoveCredentials` | Also remove the local credentials and config. |
 
-## What setup changes
+Do not put `-AcceptProviderTermsRisk` in team copy/paste instructions. Leaving it out requires each person to read and type the acknowledgement. Do not use `-SkipAuth` for a first installation. Do not use `-SkipVerification` as a way to force unsupported model/effort combinations.
 
-- Installs Claude Code from Anthropic if missing.
-- Downloads CLIProxyAPI `7.2.74` from its GitHub release and verifies hard-coded reviewed archive/executable SHA-256 hashes and cross-checks the upstream checksum manifest.
-- Stores per-user proxy credentials under `%USERPROFILE%\.claude\claudex\proxy\auth` with a restricted Windows ACL.
-- Binds the proxy only to `127.0.0.1`; disables remote management, request logs, debug logs, and usage statistics.
-- Uses explicit aliases (`codex--luna`, `codex--terra`, `codex--sol`, `claude--haiku`, and so on) to prevent provider-name collisions.
-- Writes a structured verification report and capability manifest under `%USERPROFILE%\.claude\claudex`.
-- Creates only worker profiles whose exact model ID and effort passed a real request.
-- Adds a marked block to `%USERPROFILE%\.claude\CLAUDE.md` and merges owned hooks into `settings.json` without modifying `SessionStart`.
-- Adds `%USERPROFILE%\.claude\claudex\bin` to the user PATH.
+## What not to do
 
-Plain `claude` keeps its native authentication and is not pointed at the proxy. The `claudex*` wrappers set gateway variables only for their own process.
+- Never commit, send, or copy `%USERPROFILE%\.claude\claudex\proxy\auth` or `%USERPROFILE%\.claude\claudex\proxy\config.yaml`.
+- Do not bind the proxy to a network interface or forward its port. It is deliberately localhost-only.
+- Do not set the proxy gateway environment variables globally. The `claudex*` wrappers scope them to their own process; ordinary `claude` retains its native authentication.
+- Do not run setup as a shared Windows account or Administrator for multiple people.
+- Do not assume a model exists because its launcher name exists. Inspect `%USERPROFILE%\.claude\claudex\verified-capabilities.json`.
+- Do not use `doctor.cmd -RepairSlots` while workers are active.
 
-A passing capability means the pinned proxy accepted a real request and returned the requested provider-qualified alias or exact model. The report labels provider and effort evidence explicitly. Raw request/debug logs stay disabled, so the installer does not pretend it observed private upstream internals that the proxy does not expose.
+## Model routing and worker limits
 
-## RAM and concurrency policy
+The installer uses explicit aliases, avoiding ambiguous provider routing:
 
-The PreToolUse hook checks **available physical RAM** immediately before every Agent/Task spawn:
+| Family | Alias |
+|---|---|
+| Codex Luna | `codex--luna` |
+| Codex Terra | `codex--terra` |
+| Codex Sol | `codex--sol` |
+| Claude Haiku/Sonnet/Opus/Fable | `claude--haiku`, `claude--sonnet`, `claude--opus`, `claude--fable` |
 
-| Available RAM | New-worker limit |
+Only aliases discovered for the current account are installed. The worker guard uses currently available Windows physical RAM:
+
+| Available RAM | New worker limit |
 |---|---:|
 | 12 GB or more | 3 |
 | 8 to under 12 GB | 2 |
-| 6 to under 8 GB | 1 Luna/lightweight worker only |
+| 6 to under 8 GB | 1 verified Luna/lightweight worker only |
 | Under 6 GB | 0 |
 
-If browsers, Docker, or recognizable local dev servers use at least 2 GB combined, the hook applies the next stricter tier. These are admission limits, not memory reservations. Sol xhigh/max has a separate global one-at-a-time lock.
+Browser, Docker, or local-development-server pressure of 2 GB or more downgrades one tier. Sol `xhigh`/`max` has a separate global one-at-a-time lock.
 
-## Operations
+## Verification and privacy
 
-```powershell
-.\doctor.cmd
-.\doctor.cmd -RepairSlots   # explicitly clears stale worker and Sol locks
-.\update.cmd               # redeploy managed files; does not rerun OAuth
-.\setup.cmd -Reauth        # rerun authentication and real-request verification
-.\uninstall.cmd
-.\uninstall.cmd -RemoveCredentials
-```
+The bootstrap pins CLIProxyAPI `7.2.74`, verifies reviewed archive and executable SHA-256 hashes, binds the proxy to `127.0.0.1`, disables remote management/debug/request logging, and uses a per-user local token.
 
-`uninstall.cmd` removes only manifest-owned hooks, profiles, PATH entry, and the marked CLAUDE.md block. Credentials are preserved unless `-RemoveCredentials` is explicitly supplied.
+A passing capability means the pinned proxy accepted a small real request and returned the requested provider-qualified alias or exact model. The report records the evidence it can observe; it does not claim access to private upstream internals. See [CLIProxyAPI's Claude OAuth instructions](https://help.router-for.me/configuration/provider/claude-code) and the [pinned release](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v7.2.74).
 
-## Publish this repo
-
-Do not run setup before committing; runtime credentials live outside the repo, but keeping publishing and installation separate is cleaner.
-
-With GitHub CLI:
+Run the repository checks before changing or contributing:
 
 ```powershell
-git init
-git add .
-git commit -m "Add Claudex team bootstrap"
-gh repo create YOUR-ORG/claudex-team-bootstrap --private --source . --remote origin --push
+.\test.cmd
 ```
 
-Without GitHub CLI, create an empty private repo in GitHub, then:
-
-```powershell
-git init
-git add .
-git commit -m "Add Claudex team bootstrap"
-git branch -M main
-git remote add origin https://github.com/YOUR-ORG/claudex-team-bootstrap.git
-git push -u origin main
-```
-
-Before pushing, run `.\test.cmd` and review [SECURITY.md](SECURITY.md).
+See [SECURITY.md](SECURITY.md) for the local storage and supply-chain details.
