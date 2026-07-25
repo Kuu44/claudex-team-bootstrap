@@ -81,9 +81,9 @@ Browser, Docker, or local-development-server pressure of 2 GB or more downgrades
 
 ## Verification and privacy
 
-The bootstrap pins CLIProxyAPI `7.2.74`, verifies reviewed archive and executable SHA-256 hashes, binds the proxy to `127.0.0.1`, disables remote management/debug/request logging, and uses a per-user local token.
+The bootstrap pins CLIProxyAPI `7.2.99`, verifies reviewed archive and executable SHA-256 hashes, binds the proxy to `127.0.0.1`, disables remote management/debug/request logging, and uses a per-user local token.
 
-A passing capability means the pinned proxy accepted a small real request and returned the requested provider-qualified alias or exact model. The report records the evidence it can observe; it does not claim access to private upstream internals. See [CLIProxyAPI's Claude OAuth instructions](https://help.router-for.me/configuration/provider/claude-code) and the [pinned release](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v7.2.74).
+A passing capability means the pinned proxy accepted a small real request and returned the requested provider-qualified alias or exact model. The report records the evidence it can observe; it does not claim access to private upstream internals. See [CLIProxyAPI's Claude OAuth instructions](https://help.router-for.me/configuration/provider/claude-code) and the [pinned release](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v7.2.99).
 
 Run the repository checks before changing or contributing:
 

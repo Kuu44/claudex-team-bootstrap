@@ -1,18 +1,18 @@
 {
-  "cliProxyVersion": "7.2.74",
+  "cliProxyVersion": "7.2.99",
   "cliProxyRepository": "router-for-me/CLIProxyAPI",
   "defaultPort": 8317,
   "pressureThresholdGB": 2,
   "cliProxyAssets": {
     "amd64": {
-      "file": "CLIProxyAPI_7.2.74_windows_amd64.zip",
-      "archiveSha256": "5a10e9a07911bb2da17f11422a1934900149ef22c48f6eaf7352591d763a2a23",
-      "exeSha256": "943c863ae16d92a7c88ed89b0abd3882bb33a768e6bc3a4d18f38f075d4992c3"
+      "file": "CLIProxyAPI_7.2.99_windows_amd64.zip",
+      "archiveSha256": "942b41414f97111226ecfb2de65efe8fc2c5d69d69e32477c55be30ba0c5499d",
+      "exeSha256": "adc5882ba4b47ccd7555fd9f6644dcdf58df34f6bd8321803c977f49a45bb929"
     },
     "arm64": {
-      "file": "CLIProxyAPI_7.2.74_windows_aarch64.zip",
-      "archiveSha256": "596a753bfda6555a9117a20687a94343f306670b18f25d7ea92fecfa35df7888",
-      "exeSha256": "55e93e4661ff125b61985c3a2ab27edb261f921255d14de77fbabf7265690c5b"
+      "file": "CLIProxyAPI_7.2.99_windows_aarch64.zip",
+      "archiveSha256": "3367ebbac5e3678bc7f65b88616147c87a89281aed00d69635436ea69e1174c9",
+      "exeSha256": "4b990be0a610d3b2b2071770c8000adb2436458d0ae10f444feeb55ccc413d28"
     }
   },
   "codexModels": {

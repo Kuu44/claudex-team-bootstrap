@@ -41,6 +41,8 @@ $modelCapability = $capabilities.models.PSObject.Properties[$Model]
 if (-not $modelCapability) { throw "Model '$Model' has no real-request-verified provider-qualified entry." }
 $allowedEfforts = @($modelCapability.Value.efforts)
 if ($Effort -notin $allowedEfforts) { throw "Effort '$Effort' is not real-request verified for '$Model'. Verified efforts: $($allowedEfforts -join ', ')." }
+$ProxyModel = [string]$modelCapability.Value.exact_model_id
+if (-not $ProxyModel) { throw "Model '$Model' has no exact proxy model ID." }
 
 $proxyKeyMatch = Select-String -Path $configPath -Pattern '^\s*-\s*["'']?([^"''\s]+)["'']?\s*$' | Select-Object -First 1
 $proxyKey = if ($proxyKeyMatch) { [string]$proxyKeyMatch.Matches[0].Groups[1].Value } else { '' }
@@ -64,17 +66,18 @@ if (-not $listener) { throw "CLIProxyAPI did not start on 127.0.0.1:$port." }
 $baseUrl = "http://127.0.0.1:$port"
 $headers = @{ Authorization = "Bearer $proxyKey" }
 $availableModels = @((Invoke-RestMethod -Uri "$baseUrl/v1/models" -Headers $headers -Method Get -TimeoutSec 30).data.id)
-if ($Model -notin $availableModels) { throw "Model '$Model' is not currently exposed by the local proxy." }
+if ($ProxyModel -notin $availableModels) { throw "Model '$ProxyModel' is not currently exposed by the local proxy." }
 
 $provider = [string]$modelCapability.Value.provider
-$smallModel = if ($provider -eq 'claude' -and $capabilities.models.PSObject.Properties['claude--haiku']) { 'claude--haiku' } elseif ($capabilities.models.PSObject.Properties['codex--luna']) { 'codex--luna' } else { $Model }
+$smallProfile = if ($provider -eq 'claude' -and $capabilities.models.PSObject.Properties['claude--haiku']) { 'claude--haiku' } elseif ($capabilities.models.PSObject.Properties['codex--luna']) { 'codex--luna' } else { $Model }
+$smallModel = [string]$capabilities.models.PSObject.Properties[$smallProfile].Value.exact_model_id
 $env:ANTHROPIC_BASE_URL = $baseUrl
 $env:ANTHROPIC_AUTH_TOKEN = $proxyKey
 $env:NO_PROXY = '127.0.0.1,localhost'
-$env:ANTHROPIC_MODEL = $Model
+$env:ANTHROPIC_MODEL = $ProxyModel
 $env:ANTHROPIC_SMALL_FAST_MODEL = $smallModel
-$env:ANTHROPIC_DEFAULT_OPUS_MODEL = $Model
-$env:ANTHROPIC_DEFAULT_SONNET_MODEL = $Model
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = $ProxyModel
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = $ProxyModel
 $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = $smallModel
 $env:CLAUDE_CODE_ALWAYS_ENABLE_EFFORT = '1'
 $env:CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY = '3'
@@ -103,7 +106,7 @@ if ($Model -eq 'codex--sol' -and $Effort -in @('xhigh','max')) {
 }
 
 try {
-  & $claudePath --model $Model --effort $Effort @ClaudeArgs
+  & $claudePath --model $ProxyModel --effort $Effort @ClaudeArgs
   exit $LASTEXITCODE
 } finally {
   if ($ownsHeavyLock -and (Test-Path $heavyLock)) {

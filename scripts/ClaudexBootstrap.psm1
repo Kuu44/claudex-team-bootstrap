@@ -57,9 +57,15 @@ function Resolve-ClaudeCode {
   $candidates += (Join-Path $env:USERPROFILE '.local\bin\claude.exe')
   $bundleRoot = Join-Path $env:APPDATA 'Claude\claude-code'
   if (Test-Path $bundleRoot) {
-    $candidates += @(Get-ChildItem $bundleRoot -Filter 'claude.exe' -File -Recurse -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty FullName)
+    $candidates += @(Get-ChildItem $bundleRoot -Filter 'claude.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
   }
-  return @($candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique | Select-Object -First 1)
+  $installed = foreach ($candidate in @($candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique)) {
+    $versionText = & $candidate --version 2>$null
+    if ($versionText -match '(\d+\.\d+\.\d+)') {
+      [pscustomobject]@{ Path=$candidate; Version=[version]$Matches[1] }
+    }
+  }
+  return [string]($installed | Sort-Object Version -Descending | Select-Object -First 1).Path
 }
 
 function Install-ClaudeCode {
