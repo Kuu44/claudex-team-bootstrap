@@ -24,6 +24,10 @@
 
 Treat `proxy/config.yaml` and everything under `proxy/auth` as secrets.
 
+## Model IDs: capability key versus exact ID
+
+Each entry in `verified-capabilities.json` is keyed by a provider-qualified profile name (for example `claude--fable`), and the proxy exposes only the exact model ID (`exact_model_id`, for example `claude-fable-5`). The launchers look up the capability with the key, then use the exact ID everywhere the proxy or Claude Code sees a model: the `/v1/models` check, `ANTHROPIC_MODEL` and the default Opus, Sonnet and Haiku variables, and the `--model` argument (`assets/launchers/claude-gpt-router.ps1`). Keep the provider-qualified key only for capability and lock policy. Passing the key to the proxy fails, because no model of that name exists there.
+
 ## Failure handling
 
 - Unknown process owns the configured port: stop or reconfigure that process; never bypass the ownership check.
